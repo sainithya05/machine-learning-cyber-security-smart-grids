@@ -1,0 +1,18 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}Delete User{% endblock %}
+{% block content %}
+<div style="max-width:460px;margin:60px auto;">
+  <div class="a-card" style="text-align:center;border-color:#7f1d1d;">
+    <i class="fa fa-triangle-exclamation fa-3x" style="color:#ef4444;margin-bottom:16px;"></i>
+    <h5 style="color:var(--text-main)">Delete User: {{ target_user.username }}</h5>
+    <p style="color:var(--text-muted);font-size:.88rem;">
+      This will permanently delete the account. This action cannot be undone.
+    </p>
+    <form method="post" class="d-flex gap-2 justify-content-center mt-3">
+      {% csrf_token %}
+      <button type="submit" class="btn-danger2" style="padding:8px 20px;font-size:.88rem;">Yes, Delete</button>
+      <a href="{% url 'admin_panel:users' %}" class="btn-outline2" style="text-decoration:none;padding:8px 20px;font-size:.88rem;">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

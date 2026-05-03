@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}User Management{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4><i class="fa fa-users me-2 text-info"></i>User Management</h4>
+  <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-sm">
+    <i class="fa fa-user-plus me-1"></i>Add User
+  </a>
+</div>
+<div class="card p-3">
+  <table class="table table-hover">
+    <thead>
+      <tr><th>Username</th><th>Email</th><th>Role</th><th>Department</th><th>Status</th><th>Joined</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td><i class="fa fa-user me-1 text-info"></i>{{ u.username }}</td>
+        <td>{{ u.email }}</td>
+        <td><span class="badge bg-primary">{{ u.role }}</span></td>
+        <td>{{ u.department|default:"—" }}</td>
+        <td>{% if u.is_active %}<span class="badge bg-success">Active</span>{% else %}<span class="badge bg-secondary">Inactive</span>{% endif %}</td>
+        <td>{{ u.date_joined|date:"Y-m-d" }}</td>
+        <td>
+          <a href="{% url 'accounts:user_edit' u.pk %}" class="btn btn-sm btn-outline-info"><i class="fa fa-edit"></i></a>
+          <a href="{% url 'accounts:user_delete' u.pk %}" class="btn btn-sm btn-outline-danger"><i class="fa fa-trash"></i></a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7" class="text-center text-muted">No users found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

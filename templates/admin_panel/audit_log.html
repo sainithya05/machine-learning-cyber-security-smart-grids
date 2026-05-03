@@ -1,0 +1,89 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}Audit Log{% endblock %}
+{% block content %}
+<div class="admin-topbar">
+  <h4><i class="fa fa-scroll me-2" style="color:var(--accent)"></i>Audit Log</h4>
+  <!-- Danger zone: clear all data -->
+  <form method="post" action="{% url 'admin_panel:clear_traffic' %}"
+        onsubmit="return confirm('WARNING: This deletes ALL traffic, alerts and logs. Continue?')">
+    {% csrf_token %}
+    <button type="submit" class="btn-danger2" style="padding:8px 16px;">
+      <i class="fa fa-trash me-1"></i>Clear All Data
+    </button>
+  </form>
+</div>
+
+<!-- Ingestion Logs -->
+<div class="a-card mb-4">
+  <div style="font-size:.88rem;color:#22c55e;margin-bottom:12px;font-weight:600;">
+    <i class="fa fa-database me-2"></i>Data Ingestion Log
+  </div>
+  <table class="a-table">
+    <thead><tr><th>#</th><th>Time</th><th>Records</th><th>Source</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for log in ingestion_logs %}
+      <tr>
+        <td style="color:var(--text-muted)">{{ log.id }}</td>
+        <td>{{ log.ingested_at|date:"Y-m-d H:i:s" }}</td>
+        <td><strong>{{ log.records_added }}</strong></td>
+        <td style="color:var(--text-muted)">{{ log.source }}</td>
+        <td>{% if log.status == 'success' %}<span class="b-active">Success</span>{% else %}<span class="b-critical">Failed</span>{% endif %}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:16px;">No ingestion logs.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Login Audit -->
+<div class="a-card mb-4">
+  <div style="font-size:.88rem;color:var(--accent2);margin-bottom:12px;font-weight:600;">
+    <i class="fa fa-right-to-bracket me-2"></i>Login Audit (Last 50)
+  </div>
+  <table class="a-table">
+    <thead><tr><th>User</th><th>Role</th><th>Time</th><th>IP</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for h in login_logs %}
+      <tr>
+        <td>{{ h.user.username }}</td>
+        <td><span class="b-{{ h.user.role|lower }}">{{ h.user.role }}</span></td>
+        <td>{{ h.login_time|date:"Y-m-d H:i:s" }}</td>
+        <td style="color:var(--text-muted)">{{ h.ip_address }}</td>
+        <td><span class="b-active">{{ h.status }}</span></td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:16px;">No login logs.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Resolved Alerts Audit -->
+<div class="a-card">
+  <div style="font-size:.88rem;color:var(--accent);margin-bottom:12px;font-weight:600;">
+    <i class="fa fa-check-circle me-2"></i>Resolved Alerts Audit (Last 50)
+  </div>
+  <table class="a-table">
+    <thead><tr><th>#</th><th>Attack Type</th><th>Severity</th><th>Device</th><th>Detected At</th></tr></thead>
+    <tbody>
+      {% for a in resolved_alerts %}
+      <tr>
+        <td style="color:var(--text-muted)">{{ a.id }}</td>
+        <td>{{ a.attack_type }}</td>
+        <td>
+          {% if a.severity == 'Critical' %}<span class="b-critical">Critical</span>
+          {% elif a.severity == 'High' %}<span class="b-high">High</span>
+          {% elif a.severity == 'Medium' %}<span class="b-medium">Medium</span>
+          {% else %}<span class="b-low">Low</span>{% endif %}
+        </td>
+        <td style="color:var(--text-muted)">{{ a.affected_device }}</td>
+        <td>{{ a.detected_at|date:"Y-m-d H:i" }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:16px;">No resolved alerts.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Traffic Record #{{ record.id }}{% endblock %}
+{% block content %}
+<h4 class="mb-4"><i class="fa fa-server me-2 text-info"></i>Traffic Record — #{{ record.id }}</h4>
+<div class="card p-4" style="max-width:700px;">
+  <table class="table table-borderless">
+    <tr><td class="text-muted" width="40%">Timestamp</td><td>{{ record.timestamp }}</td></tr>
+    <tr><td class="text-muted">Source IP</td><td>{{ record.src_ip }}</td></tr>
+    <tr><td class="text-muted">Destination IP</td><td>{{ record.dst_ip }}</td></tr>
+    <tr><td class="text-muted">Protocol</td><td><span class="badge bg-info text-dark">{{ record.protocol }}</span></td></tr>
+    <tr><td class="text-muted">Port</td><td>{{ record.port }}</td></tr>
+    <tr><td class="text-muted">Flag</td><td>{{ record.flag }}</td></tr>
+    <tr><td class="text-muted">Packet Length</td><td>{{ record.packet_length }} bytes</td></tr>
+    <tr><td class="text-muted">Inter-Arrival Time</td><td>{{ record.inter_arrival_time }}s</td></tr>
+    <tr><td class="text-muted">Payload Entropy</td><td>{{ record.payload_entropy }}</td></tr>
+    <tr><td class="text-muted">Connections</td><td>{{ record.num_connections }}</td></tr>
+    <tr><td class="text-muted">Error Rate</td><td>{{ record.error_rate }}</td></tr>
+    <tr><td class="text-muted">CPU Usage</td><td>{{ record.cpu_usage }}%</td></tr>
+    <tr><td class="text-muted">Memory Usage</td><td>{{ record.memory_usage }}%</td></tr>
+    <tr><td class="text-muted">Label</td><td>{{ record.label }}</td></tr>
+    <tr><td class="text-muted">Is Anomaly</td><td>{% if record.is_anomaly %}<span class="badge bg-danger">Yes</span>{% else %}<span class="badge bg-success">No</span>{% endif %}</td></tr>
+  </table>
+</div>
+<a href="{% url 'detection:traffic_list' %}" class="btn btn-secondary mt-3">
+  <i class="fa fa-arrow-left me-1"></i>Back
+</a>
+{% endblock %}

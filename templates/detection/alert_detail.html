@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}Alert Detail #{{ alert.id }}{% endblock %}
+{% block content %}
+<h4 class="mb-4"><i class="fa fa-circle-info me-2 text-info"></i>Alert Detail — #{{ alert.id }}</h4>
+<div class="row g-4">
+  <div class="col-md-6">
+    <div class="card p-4">
+      <h6 class="text-info mb-3">Threat Summary</h6>
+      <table class="table table-borderless table-sm">
+        <tr><td class="text-muted">Attack Type</td><td><strong>{{ alert.attack_type }}</strong></td></tr>
+        <tr><td class="text-muted">Severity</td><td>
+          {% if alert.severity == 'Critical' %}<span class="badge bg-danger">Critical</span>
+          {% elif alert.severity == 'High' %}<span class="badge" style="background:#fd7e14">High</span>
+          {% elif alert.severity == 'Medium' %}<span class="badge bg-warning text-dark">Medium</span>
+          {% else %}<span class="badge bg-success">Low</span>{% endif %}
+        </td></tr>
+        <tr><td class="text-muted">Affected Device</td><td>{{ alert.affected_device }}</td></tr>
+        <tr><td class="text-muted">Protocol</td><td><span class="badge bg-info text-dark">{{ alert.protocol }}</span></td></tr>
+        <tr><td class="text-muted">Detected At</td><td>{{ alert.detected_at|date:"Y-m-d H:i:s" }}</td></tr>
+        <tr><td class="text-muted">Status</td><td>
+          {% if alert.is_resolved %}<span class="badge bg-success">Resolved</span>
+          {% else %}<span class="badge bg-danger">Active</span>{% endif %}
+        </td></tr>
+      </table>
+      {% if not alert.is_resolved %}
+      <a href="{% url 'detection:resolve_alert' alert.pk %}" class="btn btn-success btn-sm mt-2">
+        <i class="fa fa-check me-1"></i>Mark as Resolved
+      </a>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card p-4">
+      <h6 class="text-info mb-3">Traffic Record</h6>
+      <table class="table table-borderless table-sm">
+        <tr><td class="text-muted">Source IP</td><td>{{ alert.traffic_record.src_ip }}</td></tr>
+        <tr><td class="text-muted">Destination IP</td><td>{{ alert.traffic_record.dst_ip }}</td></tr>
+        <tr><td class="text-muted">Packet Length</td><td>{{ alert.traffic_record.packet_length }} bytes</td></tr>
+        <tr><td class="text-muted">Payload Entropy</td><td>{{ alert.traffic_record.payload_entropy }}</td></tr>
+        <tr><td class="text-muted">Error Rate</td><td>{{ alert.traffic_record.error_rate }}</td></tr>
+        <tr><td class="text-muted">CPU Usage</td><td>{{ alert.traffic_record.cpu_usage }}%</td></tr>
+        <tr><td class="text-muted">Memory Usage</td><td>{{ alert.traffic_record.memory_usage }}%</td></tr>
+        <tr><td class="text-muted">Flag</td><td>{{ alert.traffic_record.flag }}</td></tr>
+        <tr><td class="text-muted">Port</td><td>{{ alert.traffic_record.port }}</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="col-12">
+    <div class="card p-4">
+      <h6 class="text-info mb-2">Description / Root Cause</h6>
+      <p class="text-muted">{{ alert.description }}</p>
+    </div>
+  </div>
+</div>
+<a href="{% url 'detection:alerts' %}" class="btn btn-secondary mt-3">
+  <i class="fa fa-arrow-left me-1"></i>Back to Alerts
+</a>
+{% endblock %}

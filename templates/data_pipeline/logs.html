@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Ingestion Logs{% endblock %}
+{% block content %}
+<h4 class="mb-4"><i class="fa fa-database me-2 text-info"></i>Data Ingestion Logs</h4>
+<div class="card p-3">
+  <table class="table table-hover">
+    <thead><tr><th>#</th><th>Ingested At</th><th>Records Added</th><th>Source</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for log in logs %}
+      <tr>
+        <td>{{ log.id }}</td>
+        <td>{{ log.ingested_at|date:"Y-m-d H:i:s" }}</td>
+        <td>{{ log.records_added }}</td>
+        <td>{{ log.source }}</td>
+        <td>
+          {% if log.status == 'success' %}
+            <span class="badge bg-success">Success</span>
+          {% elif log.status == 'partial' %}
+            <span class="badge bg-warning text-dark">Partial</span>
+          {% elif log.status == 'failed' %}
+            <span class="badge bg-danger">Failed</span>
+          {% else %}
+            <span class="badge bg-secondary">{{ log.status }}</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5" class="text-muted text-center">No ingestion logs found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

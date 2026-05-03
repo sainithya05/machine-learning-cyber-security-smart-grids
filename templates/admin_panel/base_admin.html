@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Admin Panel{% endblock %} — SmartGrid ICS</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #0a0e1a;
+      --bg-card: #111827;
+      --bg-sidebar: #0d1424;
+      --bg-hover: #1a2744;
+      --accent: #f59e0b;
+      --accent2: #3b82f6;
+      --text-main: #e2e8f0;
+      --text-muted: #64748b;
+      --border: #1e2d3d;
+    }
+    * { box-sizing: border-box; }
+    body { background: var(--bg-main); color: var(--text-main); font-family: 'Segoe UI', sans-serif; margin: 0; }
+
+    /* Sidebar */
+    .admin-sidebar {
+      background: var(--bg-sidebar);
+      width: 260px;
+      min-height: 100vh;
+      position: fixed;
+      top: 0; left: 0;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      z-index: 100;
+    }
+    .admin-sidebar .brand {
+      padding: 22px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .admin-sidebar .brand h5 {
+      color: var(--accent);
+      font-weight: 700;
+      margin: 0;
+      font-size: 1.1rem;
+    }
+    .admin-sidebar .brand p {
+      color: var(--text-muted);
+      font-size: .75rem;
+      margin: 3px 0 0;
+    }
+    .admin-nav { padding: 12px 10px; flex: 1; }
+    .nav-section-label {
+      font-size: .68rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      padding: 14px 12px 6px;
+    }
+    .admin-nav .nav-link {
+      color: #94a3b8;
+      padding: 9px 14px;
+      border-radius: 8px;
+      margin: 2px 0;
+      font-size: .88rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all .2s;
+    }
+    .admin-nav .nav-link:hover,
+    .admin-nav .nav-link.active {
+      background: var(--bg-hover);
+      color: var(--accent);
+    }
+    .admin-nav .nav-link i { width: 18px; text-align: center; }
+    .sidebar-footer {
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+      font-size: .8rem;
+      color: var(--text-muted);
+    }
+
+    /* Main content */
+    .admin-main { margin-left: 260px; padding: 28px 32px; min-height: 100vh; }
+
+    /* Topbar */
+    .admin-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 28px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .admin-topbar h4 { margin: 0; font-size: 1.3rem; color: var(--text-main); }
+
+    /* Cards */
+    .a-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .a-card .card-label { font-size: .78rem; color: var(--text-muted); margin-bottom: 4px; }
+    .stat-val { font-size: 2rem; font-weight: 700; }
+    .accent-border-yellow { border-left: 4px solid var(--accent); }
+    .accent-border-blue   { border-left: 4px solid var(--accent2); }
+    .accent-border-red    { border-left: 4px solid #ef4444; }
+    .accent-border-green  { border-left: 4px solid #22c55e; }
+
+    /* Tables */
+    .a-table { color: var(--text-main); width: 100%; border-collapse: collapse; }
+    .a-table thead th {
+      background: #1a2744;
+      color: var(--accent);
+      padding: 10px 14px;
+      font-size: .8rem;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .a-table tbody td { padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: .88rem; vertical-align: middle; }
+    .a-table tbody tr:hover { background: #131e30; }
+
+    /* Badges */
+    .b-critical { background: #7f1d1d; color: #fca5a5; padding: 3px 9px; border-radius: 20px; font-size:.75rem; }
+    .b-high     { background: #7c2d12; color: #fdba74; padding: 3px 9px; border-radius: 20px; font-size:.75rem; }
+    .b-medium   { background: #713f12; color: #fde68a; padding: 3px 9px; border-radius: 20px; font-size:.75rem; }
+    .b-low      { background: #14532d; color: #86efac; padding: 3px 9px; border-radius: 20px; font-size:.75rem; }
+    .b-admin    { background: #1e3a8a; color: #93c5fd; padding: 3px 9px; border-radius: 20px; font-size:.75rem; }
+    .b-operator { background: #1e1b4b; color: #a5b4fc; padding: 3px 9px; border-radius: 20px; font-size:.75rem; }
+    .b-analyst  { background: #134e4a; color: #5eead4; padding: 3px 9px; border-radius: 20px; font-size:.75rem; }
+    .b-active   { background: #14532d; color: #86efac; padding: 3px 9px; border-radius: 20px; font-size:.75rem; }
+    .b-inactive { background: #1f2937; color: #9ca3af; padding: 3px 9px; border-radius: 20px; font-size:.75rem; }
+
+    /* Progress bar */
+    .prog-bar-wrap { background: #1e2d3d; border-radius: 20px; height: 8px; overflow: hidden; }
+    .prog-bar-fill { height: 8px; border-radius: 20px; background: var(--accent2); }
+    .prog-bar-fill.yellow { background: var(--accent); }
+    .prog-bar-fill.red    { background: #ef4444; }
+    .prog-bar-fill.green  { background: #22c55e; }
+
+    /* Alerts */
+    .a-alert { padding: 12px 16px; border-radius: 8px; margin-bottom: 12px; font-size: .88rem; }
+    .a-alert.success { background: #14532d33; border: 1px solid #22c55e44; color: #86efac; }
+    .a-alert.danger  { background: #7f1d1d33; border: 1px solid #ef444444; color: #fca5a5; }
+    .a-alert.info    { background: #1e3a8a33; border: 1px solid #3b82f644; color: #93c5fd; }
+    .a-alert.warning { background: #78350f33; border: 1px solid #f59e0b44; color: #fde68a; }
+
+    /* Buttons */
+    .btn-accent  { background: var(--accent); color: #000; border: none; border-radius: 7px; padding: 7px 16px; font-size:.85rem; font-weight:600; cursor:pointer; }
+    .btn-accent:hover { background: #d97706; }
+    .btn-blue    { background: var(--accent2); color: #fff; border: none; border-radius: 7px; padding: 7px 16px; font-size:.85rem; cursor:pointer; }
+    .btn-blue:hover { background: #2563eb; }
+    .btn-danger2 { background: #991b1b; color: #fca5a5; border: none; border-radius: 7px; padding: 5px 12px; font-size:.82rem; cursor:pointer; }
+    .btn-danger2:hover { background: #7f1d1d; }
+    .btn-success2{ background: #166534; color: #86efac; border: none; border-radius: 7px; padding: 5px 12px; font-size:.82rem; cursor:pointer; }
+    .btn-success2:hover { background: #14532d; }
+    .btn-outline2{ background: transparent; color: #94a3b8; border: 1px solid #334155; border-radius: 7px; padding: 5px 12px; font-size:.82rem; cursor:pointer; }
+    .btn-outline2:hover { background: #1e293b; }
+
+    /* Form inputs */
+    .a-input { background: #1e293b; border: 1px solid var(--border); color: var(--text-main); border-radius: 8px; padding: 8px 12px; font-size: .88rem; width: 100%; }
+    .a-input:focus { outline: none; border-color: var(--accent2); }
+    select.a-input option { background: #1e293b; }
+    label.a-label { font-size: .8rem; color: var(--text-muted); margin-bottom: 4px; display: block; }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="admin-sidebar">
+  <div class="brand">
+    <h5><i class="fa fa-shield-halved me-2"></i>Admin Panel</h5>
+    <p>SmartGrid ICS Security</p>
+  </div>
+
+  <nav class="admin-nav">
+    <div class="nav-section-label">Overview</div>
+    <a href="{% url 'admin_panel:dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+      <i class="fa fa-gauge-high"></i> Dashboard
+    </a>
+
+    <div class="nav-section-label">User Management</div>
+    <a href="{% url 'admin_panel:users' %}" class="nav-link {% if 'user' in request.resolver_match.url_name %}active{% endif %}">
+      <i class="fa fa-users"></i> Manage Users
+    </a>
+    <a href="{% url 'admin_panel:login_history' %}" class="nav-link {% if request.resolver_match.url_name == 'login_history' %}active{% endif %}">
+      <i class="fa fa-clock-rotate-left"></i> Login History
+    </a>
+
+    <div class="nav-section-label">AI / ML Model</div>
+    <a href="{% url 'admin_panel:model_info' %}" class="nav-link {% if request.resolver_match.url_name == 'model_info' %}active{% endif %}">
+      <i class="fa fa-brain"></i> Model Info
+    </a>
+
+    <div class="nav-section-label">System</div>
+    <a href="{% url 'admin_panel:system_monitor' %}" class="nav-link {% if request.resolver_match.url_name == 'system_monitor' %}active{% endif %}">
+      <i class="fa fa-server"></i> System Monitor
+    </a>
+    <a href="{% url 'admin_panel:audit_log' %}" class="nav-link {% if request.resolver_match.url_name == 'audit_log' %}active{% endif %}">
+      <i class="fa fa-scroll"></i> Audit Log
+    </a>
+
+    <div class="nav-section-label">Navigation</div>
+    <a href="{% url 'dashboard:home' %}" class="nav-link">
+      <i class="fa fa-arrow-left"></i> Back to Main
+    </a>
+    <a href="{% url 'accounts:logout' %}" class="nav-link">
+      <i class="fa fa-right-from-bracket"></i> Logout
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <i class="fa fa-user-shield me-1"></i>
+    Logged in as <strong style="color:#e2e8f0">{{ request.user.username }}</strong>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="admin-main">
+  {% if messages %}
+    {% for m in messages %}
+    <div class="a-alert {{ m.tags }} alert-dismissible">
+      <i class="fa fa-circle-info me-2"></i>{{ m }}
+    </div>
+    {% endfor %}
+  {% endif %}
+
+  {% block content %}{% endblock %}
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

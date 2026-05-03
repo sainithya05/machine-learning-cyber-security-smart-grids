@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}Login History{% endblock %}
+{% block breadcrumb %}Login History{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <div class="page-title">
+      <i class="fa fa-clock-rotate-left me-2" style="color:var(--accent)"></i>Login History
+    </div>
+    <div class="page-subtitle">All user login records across the system</div>
+  </div>
+</div>
+
+<div class="card p-3">
+  <table class="table table-hover">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Username</th>
+        <th>Role</th>
+        <th>Login Time</th>
+        <th>IP Address</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for h in history %}
+      <tr>
+        <td style="color:var(--text-muted)">{{ forloop.counter }}</td>
+        <td>
+          <i class="fa fa-user me-1" style="color:var(--accent)"></i>
+          {{ h.user.username }}
+        </td>
+        <td>
+          {% if h.user.role == 'Admin' %}
+            <span class="badge bg-warning text-dark">Admin</span>
+          {% elif h.user.role == 'Operator' %}
+            <span class="badge bg-primary">Operator</span>
+          {% else %}
+            <span class="badge bg-info text-dark">Analyst</span>
+          {% endif %}
+        </td>
+        <td>{{ h.login_time|date:"Y-m-d H:i:s" }}</td>
+        <td style="color:var(--text-muted)">{{ h.ip_address }}</td>
+        <td><span class="badge bg-success">{{ h.status }}</span></td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="6" class="text-center" style="color:var(--text-muted);padding:30px;">
+          No login history found.
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

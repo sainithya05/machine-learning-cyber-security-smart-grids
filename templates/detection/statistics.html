@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}Detection Statistics{% endblock %}
+{% block content %}
+<h4 class="mb-4"><i class="fa fa-chart-bar me-2 text-info"></i>Detection Statistics</h4>
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card p-3 stat-card">
+      <p class="text-muted mb-1">Total Records</p>
+      <h3 class="text-info">{{ total }}</h3>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card p-3 stat-card" style="border-color:#dc3545">
+      <p class="text-muted mb-1">Total Anomalies</p>
+      <h3 class="text-danger">{{ total_anomaly }}</h3>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card p-3 stat-card" style="border-color:#198754">
+      <p class="text-muted mb-1">Normal Traffic</p>
+      <h3 class="text-success">{{ total_normal }}</h3>
+    </div>
+  </div>
+</div>
+<div class="row g-4">
+  <div class="col-md-4">
+    <div class="card p-3">
+      <h6 class="text-info mb-3">By Protocol</h6>
+      <canvas id="protoChart"></canvas>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card p-3">
+      <h6 class="text-info mb-3">By Attack Type</h6>
+      <canvas id="attackChart"></canvas>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card p-3">
+      <h6 class="text-info mb-3">By Severity</h6>
+      <canvas id="sevChart"></canvas>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const opts = { plugins: { legend: { labels: { color: '#e0e0e0' }}}};
+new Chart(document.getElementById('protoChart'), {
+  type: 'pie',
+  data: { labels: [{% for x in by_protocol %}"{{ x.protocol }}",{% endfor %}],
+          datasets: [{ data: [{% for x in by_protocol %}{{ x.count }},{% endfor %}],
+          backgroundColor: ['#4fc3f7','#29b6f6','#0288d1','#0277bd'] }]},
+  options: opts
+});
+new Chart(document.getElementById('attackChart'), {
+  type: 'bar',
+  data: { labels: [{% for x in by_attack %}"{{ x.attack_type }}",{% endfor %}],
+          datasets: [{ label: 'Count', data: [{% for x in by_attack %}{{ x.count }},{% endfor %}],
+          backgroundColor: '#e57373' }]},
+  options: {...opts, scales: { x:{ticks:{color:'#adb5bd'}}, y:{ticks:{color:'#adb5bd'}}}}
+});
+new Chart(document.getElementById('sevChart'), {
+  type: 'doughnut',
+  data: { labels: [{% for x in by_severity %}"{{ x.severity }}",{% endfor %}],
+          datasets: [{ data: [{% for x in by_severity %}{{ x.count }},{% endfor %}],
+          backgroundColor: ['#dc3545','#fd7e14','#ffc107','#198754'] }]},
+  options: opts
+});
+</script>
+{% endblock %}

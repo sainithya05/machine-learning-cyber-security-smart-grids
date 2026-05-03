@@ -1,0 +1,236 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+
+<div class="admin-topbar">
+  <div>
+    <h4><i class="fa fa-gauge-high me-2" style="color:var(--accent)"></i>Admin Dashboard</h4>
+    <p style="color:var(--text-muted);margin:0;font-size:.85rem;">Complete system overview and control</p>
+  </div>
+  <div style="font-size:.82rem;color:var(--text-muted);">
+    <i class="fa fa-calendar me-1"></i>
+    <span id="currentDate"></span>
+  </div>
+</div>
+
+<!-- STAT CARDS ROW 1 -->
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="a-card accent-border-yellow">
+      <div class="card-label"><i class="fa fa-users me-1"></i>Total Users</div>
+      <div class="stat-val" style="color:var(--accent)">{{ total_users }}</div>
+      <div style="font-size:.78rem;color:var(--text-muted)">{{ active_users }} active</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="a-card accent-border-blue">
+      <div class="card-label"><i class="fa fa-database me-1"></i>Traffic Records</div>
+      <div class="stat-val" style="color:var(--accent2)">{{ total_traffic }}</div>
+      <div style="font-size:.78rem;color:var(--text-muted)">Total ingested</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="a-card accent-border-red">
+      <div class="card-label"><i class="fa fa-triangle-exclamation me-1"></i>Unresolved Alerts</div>
+      <div class="stat-val" style="color:#ef4444">{{ unresolved }}</div>
+      <div style="font-size:.78rem;color:var(--text-muted)">{{ critical_count }} critical</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="a-card accent-border-green">
+      <div class="card-label"><i class="fa fa-chart-pie me-1"></i>Total Anomalies</div>
+      <div class="stat-val" style="color:#22c55e">{{ total_anomaly }}</div>
+      <div style="font-size:.78rem;color:var(--text-muted)">Detected overall</div>
+    </div>
+  </div>
+</div>
+
+<!-- CHARTS ROW -->
+<div class="row g-3 mb-4">
+  <div class="col-md-6">
+    <div class="a-card">
+      <div style="font-size:.88rem;color:var(--accent);margin-bottom:14px;font-weight:600;">
+        <i class="fa fa-chart-line me-2"></i>7-Day Anomaly Trend
+      </div>
+      <canvas id="trendChart" height="130"></canvas>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="a-card">
+      <div style="font-size:.88rem;color:var(--accent);margin-bottom:14px;font-weight:600;">
+        <i class="fa fa-chart-pie me-2"></i>By Severity
+      </div>
+      <canvas id="sevChart" height="180"></canvas>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="a-card">
+      <div style="font-size:.88rem;color:var(--accent);margin-bottom:14px;font-weight:600;">
+        <i class="fa fa-network-wired me-2"></i>By Protocol
+      </div>
+      <canvas id="protoChart" height="180"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ATTACK CHART + ROLE BREAKDOWN -->
+<div class="row g-3 mb-4">
+  <div class="col-md-8">
+    <div class="a-card">
+      <div style="font-size:.88rem;color:var(--accent);margin-bottom:14px;font-weight:600;">
+        <i class="fa fa-bug me-2"></i>Anomalies by Attack Type
+      </div>
+      <canvas id="attackChart" height="110"></canvas>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="a-card">
+      <div style="font-size:.88rem;color:var(--accent);margin-bottom:14px;font-weight:600;">
+        <i class="fa fa-user-tag me-2"></i>Users by Role
+      </div>
+      {% for r in by_role %}
+      <div class="mb-3">
+        <div class="d-flex justify-content-between mb-1" style="font-size:.82rem;">
+          <span>{{ r.role }}</span><span style="color:var(--accent)">{{ r.count }}</span>
+        </div>
+        <div class="prog-bar-wrap">
+          <div class="prog-bar-fill {% if r.role == 'Admin' %}yellow{% elif r.role == 'Operator' %}{% else %}green{% endif %}"
+               style="width:{% widthratio r.count total_users 100 %}%"></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM 3 TABLES -->
+<div class="row g-3">
+  <!-- Critical Alerts -->
+  <div class="col-md-4">
+    <div class="a-card">
+      <div style="font-size:.88rem;color:#ef4444;margin-bottom:12px;font-weight:600;">
+        <i class="fa fa-bell me-2"></i>Active Critical Alerts
+      </div>
+      {% for a in recent_critical %}
+      <div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:.82rem;">
+        <div class="d-flex justify-content-between">
+          <span style="color:#fca5a5"><i class="fa fa-circle-dot me-1"></i>{{ a.attack_type }}</span>
+          <a href="{% url 'admin_panel:resolve_alert' a.pk %}" class="btn-success2" style="padding:2px 8px;font-size:.75rem;text-decoration:none;">Resolve</a>
+        </div>
+        <div style="color:var(--text-muted);margin-top:2px;">{{ a.affected_device }} | {{ a.detected_at|date:"M d H:i" }}</div>
+      </div>
+      {% empty %}
+      <p style="color:var(--text-muted);font-size:.82rem;">No critical alerts 🎉</p>
+      {% endfor %}
+      <a href="{% url 'detection:alerts' %}" style="font-size:.78rem;color:var(--accent2);text-decoration:none;display:block;margin-top:10px;">View all alerts →</a>
+    </div>
+  </div>
+
+  <!-- Recent Logins -->
+  <div class="col-md-4">
+    <div class="a-card">
+      <div style="font-size:.88rem;color:var(--accent2);margin-bottom:12px;font-weight:600;">
+        <i class="fa fa-right-to-bracket me-2"></i>Recent Logins
+      </div>
+      {% for h in recent_logins %}
+      <div style="padding:7px 0;border-bottom:1px solid var(--border);font-size:.82rem;">
+        <div class="d-flex justify-content-between">
+          <span><i class="fa fa-user me-1" style="color:var(--accent2)"></i>{{ h.user.username }}</span>
+          <span class="b-{{ h.user.role|lower }}">{{ h.user.role }}</span>
+        </div>
+        <div style="color:var(--text-muted);margin-top:2px;">{{ h.ip_address }} | {{ h.login_time|date:"M d H:i" }}</div>
+      </div>
+      {% empty %}
+      <p style="color:var(--text-muted);font-size:.82rem;">No logins yet.</p>
+      {% endfor %}
+      <a href="{% url 'admin_panel:login_history' %}" style="font-size:.78rem;color:var(--accent2);text-decoration:none;display:block;margin-top:10px;">View all logins →</a>
+    </div>
+  </div>
+
+  <!-- Recent Ingestions -->
+  <div class="col-md-4">
+    <div class="a-card">
+      <div style="font-size:.88rem;color:#22c55e;margin-bottom:12px;font-weight:600;">
+        <i class="fa fa-database me-2"></i>Recent Data Ingestions
+      </div>
+      {% for log in recent_ingestions %}
+      <div style="padding:7px 0;border-bottom:1px solid var(--border);font-size:.82rem;">
+        <div class="d-flex justify-content-between">
+          <span style="color:#86efac">{{ log.records_added }} records</span>
+          <span class="{% if log.status == 'success' %}b-low{% else %}b-critical{% endif %}">{{ log.status }}</span>
+        </div>
+        <div style="color:var(--text-muted);margin-top:2px;">{{ log.source }} | {{ log.ingested_at|date:"M d H:i" }}</div>
+      </div>
+      {% empty %}
+      <p style="color:var(--text-muted);font-size:.82rem;">No data uploaded yet.</p>
+      {% endfor %}
+      <a href="{% url 'data_pipeline:upload' %}" style="font-size:.78rem;color:var(--accent2);text-decoration:none;display:block;margin-top:10px;">Upload new data →</a>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+{% block scripts %}
+<script>
+document.getElementById('currentDate').textContent = new Date().toLocaleString('en-IN');
+
+const lo = {
+  plugins: { legend: { labels: { color:'#94a3b8', font:{size:11} }}},
+  scales:  { x: { ticks:{color:'#64748b'}, grid:{color:'#1e2d3d'} },
+             y: { ticks:{color:'#64748b'}, grid:{color:'#1e2d3d'} }}
+};
+const lo_noscale = { plugins: { legend: { labels: { color:'#94a3b8', font:{size:11} }}}};
+
+new Chart(document.getElementById('trendChart'), {
+  type: 'line',
+  data: {
+    labels: {{ trend_labels|safe }},
+    datasets: [{
+      label: 'Anomalies',
+      data: {{ trend_data|safe }},
+      borderColor: '#f59e0b',
+      backgroundColor: 'rgba(245,158,11,0.1)',
+      tension: 0.4, fill: true, pointRadius: 4,
+      pointBackgroundColor: '#f59e0b'
+    }]
+  },
+  options: lo
+});
+
+new Chart(document.getElementById('sevChart'), {
+  type: 'doughnut',
+  data: {
+    labels: {{ sev_labels|safe }},
+    datasets: [{ data: {{ sev_data|safe }},
+      backgroundColor: ['#7f1d1d','#991b1b','#92400e','#14532d'],
+      borderColor: '#0a0e1a', borderWidth: 2 }]
+  },
+  options: lo_noscale
+});
+
+new Chart(document.getElementById('protoChart'), {
+  type: 'pie',
+  data: {
+    labels: {{ proto_labels|safe }},
+    datasets: [{ data: {{ proto_data|safe }},
+      backgroundColor: ['#1e3a8a','#1e40af','#1d4ed8','#2563eb'],
+      borderColor: '#0a0e1a', borderWidth: 2 }]
+  },
+  options: lo_noscale
+});
+
+new Chart(document.getElementById('attackChart'), {
+  type: 'bar',
+  data: {
+    labels: {{ attack_labels|safe }},
+    datasets: [{
+      label: 'Detected',
+      data: {{ attack_data|safe }},
+      backgroundColor: ['#7f1d1d','#92400e','#78350f','#1e3a8a','#134e4a'],
+      borderRadius: 6
+    }]
+  },
+  options: lo
+});
+</script>
+{% endblock %}

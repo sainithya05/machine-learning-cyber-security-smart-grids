@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Anomaly Alerts{% endblock %}
+{% block content %}
+<h4 class="mb-4"><i class="fa fa-triangle-exclamation me-2 text-warning"></i>Anomaly Alerts</h4>
+<div class="card p-3 mb-4">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-md-2">{{ form.protocol.label_tag }}<br>{{ form.protocol }}</div>
+    <div class="col-md-2">{{ form.severity.label_tag }}<br>{{ form.severity }}</div>
+    <div class="col-md-2">{{ form.date_from.label_tag }}<br>{{ form.date_from }}</div>
+    <div class="col-md-2">{{ form.date_to.label_tag }}<br>{{ form.date_to }}</div>
+    <div class="col-md-2">{{ form.is_resolved.label_tag }}<br>{{ form.is_resolved }}</div>
+    <div class="col-md-2 d-flex gap-2">
+      <button class="btn btn-primary btn-sm w-100">Filter</button>
+      <a href="{% url 'detection:alerts' %}" class="btn btn-secondary btn-sm w-100">Reset</a>
+    </div>
+  </form>
+</div>
+<div class="card p-3">
+  <table class="table table-hover">
+    <thead><tr><th>#</th><th>Attack Type</th><th>Severity</th><th>Device</th><th>Protocol</th><th>Detected</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for a in alerts %}
+      <tr>
+        <td>{{ a.id }}</td>
+        <td><strong>{{ a.attack_type }}</strong></td>
+        <td>
+          {% if a.severity == 'Critical' %}<span class="badge bg-danger">Critical</span>
+          {% elif a.severity == 'High' %}<span class="badge" style="background:#fd7e14">High</span>
+          {% elif a.severity == 'Medium' %}<span class="badge bg-warning text-dark">Medium</span>
+          {% else %}<span class="badge bg-success">Low</span>{% endif %}
+        </td>
+        <td>{{ a.affected_device }}</td>
+        <td><span class="badge bg-info text-dark">{{ a.protocol }}</span></td>
+        <td>{{ a.detected_at|date:"Y-m-d H:i" }}</td>
+        <td>{% if a.is_resolved %}<span class="badge bg-success">Resolved</span>
+            {% else %}<span class="badge bg-danger">Active</span>{% endif %}</td>
+        <td>
+          <a href="{% url 'detection:alert_detail' a.pk %}" class="btn btn-sm btn-outline-info"><i class="fa fa-eye"></i></a>
+          {% if not a.is_resolved %}
+          <a href="{% url 'detection:resolve_alert' a.pk %}" class="btn btn-sm btn-outline-success"><i class="fa fa-check"></i></a>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="8" class="text-center text-muted">No alerts found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

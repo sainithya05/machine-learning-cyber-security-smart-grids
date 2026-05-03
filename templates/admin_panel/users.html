@@ -1,0 +1,82 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}Manage Users{% endblock %}
+{% block content %}
+<div class="admin-topbar">
+  <h4><i class="fa fa-users me-2" style="color:var(--accent)"></i>User Management</h4>
+  <a href="{% url 'accounts:register' %}" class="btn-accent" style="text-decoration:none;padding:8px 18px;border-radius:8px;">
+    <i class="fa fa-user-plus me-1"></i>Add New User
+  </a>
+</div>
+
+<!-- Filter -->
+<div class="a-card mb-4">
+  <form method="get" class="d-flex gap-3 align-items-end flex-wrap">
+    <div>
+      <label class="a-label">Search</label>
+      <input type="text" name="q" value="{{ query }}" class="a-input" style="width:220px;" placeholder="Username or email...">
+    </div>
+    <div>
+      <label class="a-label">Role</label>
+      <select name="role" class="a-input" style="width:150px;">
+        <option value="">All Roles</option>
+        <option {% if role == 'Admin' %}selected{% endif %}>Admin</option>
+        <option {% if role == 'Operator' %}selected{% endif %}>Operator</option>
+        <option {% if role == 'Analyst' %}selected{% endif %}>Analyst</option>
+      </select>
+    </div>
+    <button type="submit" class="btn-blue">Filter</button>
+    <a href="{% url 'admin_panel:users' %}" class="btn-outline2" style="text-decoration:none;padding:7px 16px;">Reset</a>
+  </form>
+</div>
+
+<!-- Users Table -->
+<div class="a-card">
+  <div style="font-size:.82rem;color:var(--text-muted);margin-bottom:12px;">{{ users.count }} user(s) found</div>
+  <table class="a-table">
+    <thead>
+      <tr>
+        <th>#</th><th>Username</th><th>Email</th><th>Role</th>
+        <th>Department</th><th>Status</th><th>Joined</th><th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td style="color:var(--text-muted)">{{ u.id }}</td>
+        <td><i class="fa fa-user me-1" style="color:var(--accent2)"></i><strong>{{ u.username }}</strong></td>
+        <td style="color:var(--text-muted)">{{ u.email }}</td>
+        <td>
+          {% if u.role == 'Admin' %}<span class="b-admin">Admin</span>
+          {% elif u.role == 'Operator' %}<span class="b-operator">Operator</span>
+          {% else %}<span class="b-analyst">Analyst</span>{% endif %}
+        </td>
+        <td style="color:var(--text-muted)">{{ u.department|default:"—" }}</td>
+        <td>
+          {% if u.is_active %}<span class="b-active">Active</span>
+          {% else %}<span class="b-inactive">Inactive</span>{% endif %}
+        </td>
+        <td style="color:var(--text-muted)">{{ u.date_joined|date:"Y-m-d" }}</td>
+        <td>
+          <div class="d-flex gap-1 flex-wrap">
+            <a href="{% url 'admin_panel:edit_user' u.pk %}" class="btn-blue" style="text-decoration:none;padding:4px 10px;font-size:.78rem;">
+              <i class="fa fa-edit"></i>
+            </a>
+            <a href="{% url 'admin_panel:toggle_user' u.pk %}" class="btn-outline2" style="text-decoration:none;padding:4px 10px;font-size:.78rem;"
+               title="{% if u.is_active %}Deactivate{% else %}Activate{% endif %}">
+              <i class="fa fa-{% if u.is_active %}ban{% else %}check{% endif %}"></i>
+            </a>
+            {% if u.pk != request.user.pk %}
+            <a href="{% url 'admin_panel:delete_user' u.pk %}" class="btn-danger2" style="text-decoration:none;padding:4px 10px;font-size:.78rem;">
+              <i class="fa fa-trash"></i>
+            </a>
+            {% endif %}
+          </div>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:24px;">No users found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}Edit User{% endblock %}
+{% block content %}
+<div class="admin-topbar">
+  <h4><i class="fa fa-user-pen me-2" style="color:var(--accent)"></i>Edit User — {{ target_user.username }}</h4>
+  <a href="{% url 'admin_panel:users' %}" class="btn-outline2" style="text-decoration:none;padding:8px 16px;">← Back</a>
+</div>
+<div class="a-card" style="max-width:560px;">
+  <form method="post">
+    {% csrf_token %}
+    {% for field in form %}
+    <div class="mb-3">
+      <label class="a-label">{{ field.label }}</label>
+      {{ field }}
+      {% if field.errors %}<div style="color:#fca5a5;font-size:.78rem;margin-top:4px;">{{ field.errors.as_text }}</div>{% endif %}
+    </div>
+    {% endfor %}
+    <div class="d-flex gap-2 mt-3">
+      <button type="submit" class="btn-accent">Save Changes</button>
+      <a href="{% url 'admin_panel:users' %}" class="btn-outline2" style="text-decoration:none;padding:7px 16px;">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

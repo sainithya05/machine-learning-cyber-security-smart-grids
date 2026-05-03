@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}SmartGrid ICS{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main:    #0f1117;
+      --bg-card:    #424856;
+      --bg-sidebar: #0d1120;
+      --bg-hover:   #1e3a5f;
+      --accent:     #4fc3f7;
+      --border:     #2a3548;
+      --text-main:  #e0e0e0;
+      --text-muted: #6b7a99;
+    }
+    * { box-sizing: border-box; }
+    body {
+      background: var(--bg-main);
+      color: var(--text-main);
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+    }
+    /* ── SIDEBAR ─────────────────────────────── */
+    .sidebar {
+      background: var(--bg-sidebar);
+      width: 240px;
+      min-height: 100vh;
+      position: fixed;
+      top: 0; left: 0;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--border);
+      z-index: 999;
+    }
+    .sidebar-brand {
+      padding: 20px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sidebar-brand .brand-title {
+      color: var(--accent);
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 0;
+    }
+    .sidebar-brand .brand-sub {
+      color: var(--text-muted);
+      font-size: .72rem;
+      margin: 3px 0 0;
+    }
+    .sidebar-nav {
+      flex: 1;
+      padding: 10px 8px;
+      overflow-y: auto;
+    }
+    .nav-section-label {
+      font-size: .66rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      padding: 14px 12px 5px;
+    }
+    .sidebar-nav .nav-link {
+      color: #8899bb;
+      padding: 9px 14px;
+      border-radius: 8px;
+      margin: 1px 0;
+      font-size: .87rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all .2s ease;
+      text-decoration: none;
+    }
+    .sidebar-nav .nav-link i { width: 16px; text-align: center; font-size: .9rem; }
+    .sidebar-nav .nav-link:hover  { background: var(--bg-hover); color: var(--accent); }
+    .sidebar-nav .nav-link.active { background: var(--bg-hover); color: var(--accent); font-weight: 600; }
+    .sidebar-nav .nav-link.admin-link        { color: #f59e0b; }
+    .sidebar-nav .nav-link.admin-link:hover  { background: #1a2010; color: #fbbf24; }
+    .sidebar-nav .nav-link.logout-link       { color: #f87171; }
+    .sidebar-nav .nav-link.logout-link:hover { background: #2d1010; color: #fca5a5; }
+    .sidebar-footer {
+      padding: 14px 18px;
+      border-top: 1px solid var(--border);
+    }
+    .user-info   { display: flex; align-items: center; gap: 10px; }
+    .user-avatar {
+      width: 34px; height: 34px;
+      background: var(--bg-hover);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--accent);
+      font-size: .85rem;
+    }
+    .user-name { font-size: .82rem; color: var(--text-main); font-weight: 600; margin: 0; }
+    .user-role { font-size: .71rem; color: var(--text-muted); margin: 0; }
+    /* ── MAIN CONTENT ────────────────────────── */
+    .main-content {
+      margin-left: 240px;
+      padding: 28px 32px;
+      min-height: 100vh;
+    }
+    /* ── TOPBAR ──────────────────────────────── */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 20px;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      margin: -28px -32px 28px -32px;
+    }
+    .topbar-left { font-size: .82rem; color: var(--text-muted); }
+    .topbar-right { display: flex; align-items: center; gap: 14px; }
+    .topbar-right a { color: var(--text-muted); text-decoration: none; font-size: .82rem; transition: color .2s; }
+    .topbar-right a:hover { color: var(--accent); }
+    /* ── CARDS ───────────────────────────────── */
+    .card            { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; }
+    .card-header     { background: #1a2236; border-bottom: 1px solid var(--border); border-radius: 12px 12px 0 0 !important; padding: 12px 18px; }
+    .stat-card       { border-left: 4px solid var(--accent); }
+    .stat-card-red   { border-left: 4px solid #ef4444; }
+    .stat-card-yellow{ border-left: 4px solid #f59e0b; }
+    .stat-card-green { border-left: 4px solid #22c55e; }
+    .stat-card-purple{ border-left: 4px solid #a78bfa; }
+    /* ── TABLES ──────────────────────────────── */
+    .table { color: var(--text-main); }
+    .table thead th {
+      background: #1a2236; border-color: var(--border);
+      color: #8899bb; font-size: .8rem;
+      text-transform: uppercase; letter-spacing: .6px; padding: 10px 14px;
+    }
+    .table td { border-color: var(--border); padding: 10px 14px; vertical-align: middle; font-size: .87rem; }
+    .table tbody tr:hover { background: #131b2e; }
+    /* ── BADGES ──────────────────────────────── */
+    .badge-critical { background:#7f1d1d; color:#fca5a5; padding:3px 9px; border-radius:20px; font-size:.74rem; }
+    .badge-high     { background:#7c2d12; color:#fdba74; padding:3px 9px; border-radius:20px; font-size:.74rem; }
+    .badge-medium   { background:#713f12; color:#fde68a; padding:3px 9px; border-radius:20px; font-size:.74rem; }
+    .badge-low      { background:#14532d; color:#86efac; padding:3px 9px; border-radius:20px; font-size:.74rem; }
+    /* ── ALERTS ──────────────────────────────── */
+    .alert           { border-radius: 8px; font-size: .87rem; padding: 10px 16px; }
+    .alert-success   { background:#14532d33; border:1px solid #22c55e44 !important; color:#86efac; }
+    .alert-danger    { background:#7f1d1d33; border:1px solid #ef444444 !important; color:#fca5a5; }
+    .alert-warning   { background:#78350f33; border:1px solid #f59e0b44 !important; color:#fde68a; }
+    .alert-info      { background:#1e3a8a33; border:1px solid #3b82f644 !important; color:#93c5fd; }
+    .alert-secondary { background:#1e293b;   border:1px solid var(--border) !important; color:#94a3b8; }
+    /* ── BUTTONS ─────────────────────────────── */
+    .btn-primary         { background:#1565c0; border:none; }
+    .btn-primary:hover   { background:#1976d2; border:none; }
+    .btn-success         { background:#166534; border:none; }
+    .btn-success:hover   { background:#15803d; border:none; }
+    .btn-danger          { background:#991b1b; border:none; }
+    .btn-danger:hover    { background:#b91c1c; border:none; }
+    .btn-secondary       { background:#1e293b; border:1px solid var(--border); color:#94a3b8; }
+    .btn-secondary:hover { background:#293548; color:#e2e8f0; }
+    .btn-outline-info    { border-color:#0288d1; color:#4fc3f7; }
+    .btn-outline-info:hover    { background:#0288d122; color:#4fc3f7; }
+    .btn-outline-danger:hover  { background:#99121233; }
+    .btn-outline-success:hover { background:#16653433; }
+    /* ── FORMS ───────────────────────────────── */
+    .form-control, .form-select {
+      background:#1e293b; border:1px solid var(--border);
+      color:var(--text-main); border-radius:8px; font-size:.88rem;
+    }
+    .form-control:focus, .form-select:focus {
+      background:#1e293b; border-color:var(--accent);
+      color:var(--text-main); box-shadow:0 0 0 3px rgba(79,195,247,.15);
+    }
+    .form-control::placeholder { color:var(--text-muted); }
+    .form-label { font-size:.82rem; color:var(--text-muted); margin-bottom:4px; }
+    select.form-select option { background:#1e293b; color:var(--text-main); }
+    /* ── SCROLLBAR ───────────────────────────── */
+    ::-webkit-scrollbar       { width:6px; }
+    ::-webkit-scrollbar-track { background:var(--bg-main); }
+    ::-webkit-scrollbar-thumb { background:var(--border); border-radius:4px; }
+    ::-webkit-scrollbar-thumb:hover { background:#3a4a60; }
+    /* ── RESPONSIVE ──────────────────────────── */
+    @media (max-width:768px) {
+      .sidebar      { width:100%; min-height:auto; position:relative; }
+      .main-content { margin-left:0; padding:16px; }
+      .topbar       { margin:-16px -16px 16px -16px; }
+    }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sidebar-brand">
+    <p class="brand-title"><i class="fa fa-bolt me-2"></i>SmartGrid ICS</p>
+    <p class="brand-sub">Anomaly Detection System</p>
+  </div>
+
+  <nav class="sidebar-nav">
+
+    <div class="nav-section-label">Main</div>
+    <a href="{% url 'dashboard:home' %}"
+       class="nav-link {% if request.resolver_match.namespace == 'dashboard' %}active{% endif %}">
+      <i class="fa fa-gauge"></i> Dashboard
+    </a>
+
+    <div class="nav-section-label">Data</div>
+    <a href="{% url 'data_pipeline:upload' %}"
+       class="nav-link {% if request.resolver_match.url_name == 'upload' %}active{% endif %}">
+      <i class="fa fa-upload"></i> Upload Data
+    </a>
+    <a href="{% url 'data_pipeline:logs' %}"
+       class="nav-link {% if request.resolver_match.url_name == 'logs' %}active{% endif %}">
+      <i class="fa fa-database"></i> Ingestion Logs
+    </a>
+
+    <div class="nav-section-label">Detection</div>
+    <a href="{% url 'detection:alerts' %}"
+       class="nav-link {% if request.resolver_match.url_name == 'alerts' %}active{% endif %}">
+      <i class="fa fa-triangle-exclamation"></i> Alerts
+    </a>
+    <a href="{% url 'detection:traffic_list' %}"
+       class="nav-link {% if request.resolver_match.url_name == 'traffic_list' %}active{% endif %}">
+      <i class="fa fa-network-wired"></i> Traffic Records
+    </a>
+    <a href="{% url 'detection:statistics' %}"
+       class="nav-link {% if request.resolver_match.url_name == 'statistics' %}active{% endif %}">
+      <i class="fa fa-chart-bar"></i> Statistics
+    </a>
+
+    <div class="nav-section-label">Reports</div>
+    <a href="{% url 'reports:list' %}"
+       class="nav-link {% if request.resolver_match.namespace == 'reports' %}active{% endif %}">
+      <i class="fa fa-file-lines"></i> Reports
+    </a>
+
+    <div class="nav-section-label">Account</div>
+    <a href="{% url 'accounts:profile' %}"
+       class="nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
+      <i class="fa fa-user-circle"></i> My Profile
+    </a>
+
+    {% if user.is_staff or user.role == 'Admin' %}
+    <div class="nav-section-label">Administration</div>
+    <a href="{% url 'admin_panel:dashboard' %}"
+       class="nav-link admin-link {% if request.resolver_match.namespace == 'admin_panel' %}active{% endif %}">
+      <i class="fa fa-shield-halved"></i> Admin Panel
+    </a>
+    <a href="{% url 'accounts:user_list' %}"
+       class="nav-link {% if request.resolver_match.url_name == 'user_list' %}active{% endif %}">
+      <i class="fa fa-users-gear"></i> User Management
+    </a>
+    {% endif %}
+
+    <div class="nav-section-label"></div>
+    <a href="{% url 'accounts:logout' %}" class="nav-link logout-link">
+      <i class="fa fa-right-from-bracket"></i> Logout
+    </a>
+
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-info">
+      <div class="user-avatar"><i class="fa fa-user"></i></div>
+      <div>
+        <p class="user-name">{{ user.username }}</p>
+        <p class="user-role">
+          {% if user.role == 'Admin' %}
+            <i class="fa fa-shield-halved me-1" style="color:#f59e0b"></i>
+          {% elif user.role == 'Operator' %}
+            <i class="fa fa-wrench me-1" style="color:#4fc3f7"></i>
+          {% else %}
+            <i class="fa fa-magnifying-glass-chart me-1" style="color:#a78bfa"></i>
+          {% endif %}
+          {{ user.role }}
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- END SIDEBAR -->
+
+
+<!-- MAIN CONTENT -->
+<div class="main-content">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <i class="fa fa-bolt me-1" style="color:var(--accent)"></i>
+      SmartGrid ICS &nbsp;/&nbsp;
+      <span style="color:var(--text-main)">{% block breadcrumb %}Home{% endblock %}</span>
+    </div>
+    <div class="topbar-right">
+      <span id="live-time" style="color:var(--text-muted);font-size:.78rem;"></span>
+      <a href="{% url 'detection:alerts' %}" title="Alerts">
+        <i class="fa fa-bell"></i>
+      </a>
+      <a href="{% url 'accounts:profile' %}">
+        <i class="fa fa-user-circle"></i> {{ user.username }}
+      </a>
+      <a href="{% url 'accounts:logout' %}">
+        <i class="fa fa-right-from-bracket"></i>
+      </a>
+    </div>
+  </div>
+
+  <!-- Django Messages -->
+  {% if messages %}
+    {% for m in messages %}
+    <div class="alert alert-{{ m.tags }} alert-dismissible fade show mb-3" role="alert">
+      {% if m.tags == 'success' %}<i class="fa fa-circle-check me-2"></i>
+      {% elif m.tags == 'danger'  %}<i class="fa fa-circle-xmark me-2"></i>
+      {% elif m.tags == 'warning' %}<i class="fa fa-triangle-exclamation me-2"></i>
+      {% else %}<i class="fa fa-circle-info me-2"></i>{% endif %}
+      {{ m }}
+      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+  {% endif %}
+
+  <!-- PAGE CONTENT — only ONE block content in entire file -->
+  {% block content %}{% endblock %}
+
+</div>
+<!-- END MAIN CONTENT -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  function updateTime() {
+    const el = document.getElementById('live-time');
+    if (el) {
+      el.textContent = new Date().toLocaleString('en-IN', {
+        day:'2-digit', month:'short', year:'numeric',
+        hour:'2-digit', minute:'2-digit', second:'2-digit'
+      });
+    }
+  }
+  updateTime();
+  setInterval(updateTime, 1000);
+
+  setTimeout(() => {
+    document.querySelectorAll('.alert.fade.show').forEach(el => {
+      el.classList.remove('show');
+      setTimeout(() => el.remove(), 300);
+    });
+  }, 4000);
+</script>
+{% block scripts %}{% endblock %}
+
+</body>
+</html>

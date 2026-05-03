@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+{% block title %}Upload ICS Traffic Data{% endblock %}
+{% block breadcrumb %}Upload Data{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <div class="page-title">
+    <i class="fa fa-upload me-2" style="color:var(--accent)"></i>Upload ICS Traffic Data
+  </div>
+  <div class="page-subtitle">Upload a CSV file of network traffic — the ML model will auto-detect anomalies</div>
+</div>
+
+<div class="row g-4">
+
+  <!-- Upload Form -->
+  <div class="col-md-7">
+    <div class="card p-4">
+      <h6 style="color:var(--accent);margin-bottom:20px;font-size:.85rem;
+                 text-transform:uppercase;letter-spacing:.8px;">
+        <i class="fa fa-file-csv me-2"></i>Select CSV File
+      </h6>
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <!-- Drop zone -->
+        <div id="drop-zone"
+             style="border:2px dashed #2a3548;border-radius:12px;
+                    padding:40px;text-align:center;cursor:pointer;
+                    margin-bottom:20px;transition:border-color .2s;"
+             onclick="document.getElementById('csv_file').click()"
+             ondragover="event.preventDefault();this.style.borderColor='var(--accent)'"
+             ondragleave="this.style.borderColor='#2a3548'"
+             ondrop="handleDrop(event)">
+          <i class="fa fa-cloud-arrow-up fa-3x mb-3" style="color:var(--accent)"></i>
+          <div style="color:var(--text-main);font-size:.95rem;font-weight:600;">
+            Drag & drop your CSV here
+          </div>
+          <div style="color:var(--text-muted);font-size:.8rem;margin-top:6px;">
+            or click to browse files
+          </div>
+          <div id="file-name"
+               style="color:#22c55e;font-size:.83rem;margin-top:10px;display:none;">
+            <i class="fa fa-check-circle me-1"></i><span></span>
+          </div>
+        </div>
+
+        <input type="file" name="csv_file" id="csv_file"
+               accept=".csv" style="display:none"
+               onchange="showFileName(this)">
+
+        <button type="submit" class="btn btn-primary w-100" style="padding:11px;">
+          <i class="fa fa-bolt me-2"></i>Upload & Detect Anomalies
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Info Panel -->
+  <div class="col-md-5">
+
+    <!-- Required Columns -->
+    <div class="card p-4 mb-3">
+      <h6 style="color:var(--accent);margin-bottom:14px;font-size:.85rem;
+                 text-transform:uppercase;letter-spacing:.8px;">
+        <i class="fa fa-table-columns me-2"></i>Required CSV Columns
+      </h6>
+      <div style="font-size:.82rem;">
+        {% for col in required_cols %}
+        <div style="padding:5px 0;border-bottom:1px solid #1e293b;
+                    display:flex;align-items:center;gap:8px;">
+          <i class="fa fa-check-circle" style="color:#22c55e;width:14px;"></i>
+          <code style="color:#4fc3f7;">{{ col }}</code>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Optional label column note -->
+    <div class="card p-4 mb-3"
+         style="border-left:4px solid #f59e0b;background:#1a1608;">
+      <h6 style="color:#f59e0b;margin-bottom:10px;font-size:.85rem;">
+        <i class="fa fa-tag me-2"></i>Label Column — Optional
+      </h6>
+      <p style="color:#e0e0e0;font-size:.82rem;margin-bottom:10px;">
+        Including a <code style="color:#4fc3f7;">label</code> column is
+        <strong>optional</strong>. Here's how it works:
+      </p>
+      <div style="font-size:.8rem;">
+        <div style="padding:6px 0;border-bottom:1px solid #2a1a00;">
+          <i class="fa fa-circle-check me-1" style="color:#22c55e;"></i>
+          <strong style="color:#86efac;">With label:</strong>
+          <span style="color:var(--text-muted);">
+            Stored as ground truth for accuracy comparison
+          </span>
+        </div>
+        <div style="padding:6px 0;">
+          <i class="fa fa-robot me-1" style="color:#4fc3f7;"></i>
+          <strong style="color:#93c5fd;">Without label:</strong>
+          <span style="color:var(--text-muted);">
+            ML model auto-predicts and assigns the label
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Accepted label values -->
+    <div class="card p-4">
+      <h6 style="color:var(--accent);margin-bottom:12px;font-size:.85rem;
+                 text-transform:uppercase;letter-spacing:.8px;">
+        <i class="fa fa-tags me-2"></i>Valid Label Values
+      </h6>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;font-size:.8rem;">
+        <span style="background:#14532d33;color:#86efac;
+                     border:1px solid #22c55e44;padding:4px 12px;border-radius:20px;">
+          normal
+        </span>
+        <span style="background:#7f1d1d33;color:#fca5a5;
+                     border:1px solid #ef444444;padding:4px 12px;border-radius:20px;">
+          DoS
+        </span>
+        <span style="background:#7c2d1233;color:#fdba74;
+                     border:1px solid #f9731644;padding:4px 12px;border-radius:20px;">
+          FalseDataInjection
+        </span>
+        <span style="background:#71351233;color:#fde68a;
+                     border:1px solid #f59e0b44;padding:4px 12px;border-radius:20px;">
+          Replay
+        </span>
+        <span style="background:#1e3a8a33;color:#93c5fd;
+                     border:1px solid #3b82f644;padding:4px 12px;border-radius:20px;">
+          UnauthorizedAccess
+        </span>
+        <span style="background:#1e1b4b33;color:#a5b4fc;
+                     border:1px solid #6366f144;padding:4px 12px;border-radius:20px;">
+          ScanProbe
+        </span>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function showFileName(input) {
+    if (input.files && input.files[0]) {
+      const nameEl = document.getElementById('file-name');
+      nameEl.querySelector('span').textContent = input.files[0].name;
+      nameEl.style.display = 'block';
+      document.getElementById('drop-zone').style.borderColor = '#22c55e';
+    }
+  }
+
+  function handleDrop(event) {
+    event.preventDefault();
+    const dt    = event.dataTransfer;
+    const files = dt.files;
+    if (files.length > 0) {
+      const input = document.getElementById('csv_file');
+      input.files = files;
+      showFileName(input);
+    }
+    event.currentTarget.style.borderColor = '#22c55e';
+  }
+</script>
+{% endblock %}

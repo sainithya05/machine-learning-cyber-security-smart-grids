@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4><i class="fa fa-gauge me-2 text-info"></i>Monitoring Dashboard</h4>
+  <span class="text-muted small">Welcome, <strong class="text-white">{{ request.user.username }}</strong>
+    <span class="badge bg-primary ms-1">{{ request.user.role }}</span>
+  </span>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="card p-3 stat-card"><p class="text-muted mb-1 small">Total Records</p><h3 class="text-info">{{ total_records }}</h3></div></div>
+  <div class="col-md-3"><div class="card p-3 stat-card" style="border-color:#dc3545"><p class="text-muted mb-1 small">Total Anomalies</p><h3 class="text-danger">{{ total_anomalies }}</h3></div></div>
+  <div class="col-md-3"><div class="card p-3 stat-card" style="border-color:#ffc107"><p class="text-muted mb-1 small">Unresolved Alerts</p><h3 class="text-warning">{{ unresolved }}</h3></div></div>
+  <div class="col-md-3"><div class="card p-3 stat-card" style="border-color:#198754"><p class="text-muted mb-1 small">Resolved Alerts</p><h3 class="text-success">{{ resolved }}</h3></div></div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card p-3"><h6 class="text-info mb-2">Anomalies by Attack Type</h6><canvas id="typeChart" height="220"></canvas></div>
+  </div>
+  <div class="col-md-4">
+    <div class="card p-3"><h6 class="text-info mb-2">Alerts by Severity</h6><canvas id="sevChart" height="220"></canvas></div>
+  </div>
+  <div class="col-md-4">
+    <div class="card p-3"><h6 class="text-info mb-2">Traffic by Protocol</h6><canvas id="protoChart" height="220"></canvas></div>
+  </div>
+</div>
+
+<div class="card p-3">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <h6 class="text-info mb-0">Recent Alerts</h6>
+    <a href="{% url 'detection:alerts' %}" class="btn btn-outline-info btn-sm">View All</a>
+  </div>
+  <table class="table table-hover table-sm">
+    <thead><tr><th>Time</th><th>Attack Type</th><th>Severity</th><th>Device</th><th>Protocol</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for a in recent_alerts %}
+      <tr>
+        <td>{{ a.detected_at|date:"Y-m-d H:i" }}</td>
+        <td><a href="{% url 'detection:alert_detail' a.pk %}" class="text-info">{{ a.attack_type }}</a></td>
+        <td>
+          {% if a.severity == 'Critical' %}<span class="badge bg-danger">Critical</span>
+          {% elif a.severity == 'High' %}<span class="badge" style="background:#fd7e14">High</span>
+          {% elif a.severity == 'Medium' %}<span class="badge bg-warning text-dark">Medium</span>
+          {% else %}<span class="badge bg-success">Low</span>{% endif %}
+        </td>
+        <td>{{ a.affected_device }}</td>
+        <td><span class="badge bg-info text-dark">{{ a.protocol }}</span></td>
+        <td>{% if a.is_resolved %}<span class="badge bg-success">Resolved</span>{% else %}<span class="badge bg-danger">Active</span>{% endif %}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" class="text-muted text-center">No alerts yet. Upload data to begin.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if last_ingest %}
+  <p class="text-muted small mt-2 mb-0">Last ingestion: {{ last_ingest.ingested_at|date:"Y-m-d H:i" }} — {{ last_ingest.records_added }} records from <em>{{ last_ingest.source }}</em></p>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const lo = { plugins: { legend: { labels: { color:'#e0e0e0' }}}};
+new Chart(document.getElementById('typeChart'), {
+  type: 'bar',
+  data: { labels: {{ chart_labels|safe }}, datasets:[{ label:'Count', data: {{ chart_data|safe }}, backgroundColor:'#ef5350', borderRadius:4 }]},
+  options: {...lo, scales:{x:{ticks:{color:'#adb5bd'}},y:{ticks:{color:'#adb5bd'}}}}
+});
+new Chart(document.getElementById('sevChart'), {
+  type: 'doughnut',
+  data: { labels: {{ sev_labels|safe }}, datasets:[{ data: {{ sev_data|safe }}, backgroundColor:['#dc3545','#fd7e14','#ffc107','#198754'] }]},
+  options: lo
+});
+new Chart(document.getElementById('protoChart'), {
+  type: 'pie',
+  data: { labels: {{ proto_labels|safe }}, datasets:[{ data: {{ proto_data|safe }}, backgroundColor:['#4fc3f7','#29b6f6','#0288d1','#01579b'] }]},
+  options: lo
+});
+</script>
+{% endblock %}

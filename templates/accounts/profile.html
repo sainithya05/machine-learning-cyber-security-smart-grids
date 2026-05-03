@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+{% block title %}My Profile{% endblock %}
+{% block breadcrumb %}My Profile{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <div class="page-title">
+    <i class="fa fa-user-circle me-2" style="color:var(--accent)"></i>My Profile
+  </div>
+  <div class="page-subtitle">Manage your account details</div>
+</div>
+
+<div class="row g-4">
+  <!-- Profile Update Form -->
+  <div class="col-md-5">
+    <div class="card p-4">
+      <!-- Avatar -->
+      <div class="text-center mb-4">
+        <div style="width:72px;height:72px;background:var(--bg-hover);
+                    border-radius:50%;display:flex;align-items:center;
+                    justify-content:center;margin:0 auto 12px;
+                    border:2px solid var(--accent);">
+          <i class="fa fa-user fa-2x" style="color:var(--accent)"></i>
+        </div>
+        <h6 style="color:var(--text-main)">{{ request.user.username }}</h6>
+        {% if request.user.role == 'Admin' %}
+          <span class="badge bg-warning text-dark">Admin</span>
+        {% elif request.user.role == 'Operator' %}
+          <span class="badge bg-primary">Operator</span>
+        {% else %}
+          <span class="badge bg-info text-dark">Analyst</span>
+        {% endif %}
+      </div>
+
+      <h6 style="color:var(--accent);margin-bottom:16px;font-size:.85rem;
+                 text-transform:uppercase;letter-spacing:.8px;">
+        <i class="fa fa-pen-to-square me-2"></i>Update Details
+      </h6>
+      <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="mb-3">
+          <label class="form-label">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}
+          <div style="color:#fca5a5;font-size:.76rem;margin-top:3px;">
+            {{ field.errors.as_text }}
+          </div>
+          {% endif %}
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary w-100">
+          <i class="fa fa-save me-1"></i>Save Changes
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Account Info + Login History -->
+  <div class="col-md-7">
+    <!-- Account Info -->
+    <div class="card p-4 mb-4">
+      <h6 style="color:var(--accent);margin-bottom:16px;font-size:.85rem;
+                 text-transform:uppercase;letter-spacing:.8px;">
+        <i class="fa fa-circle-info me-2"></i>Account Information
+      </h6>
+      <table class="table table-borderless table-sm">
+        <tr>
+          <td style="color:var(--text-muted);width:40%">Username</td>
+          <td><strong>{{ request.user.username }}</strong></td>
+        </tr>
+        <tr>
+          <td style="color:var(--text-muted)">Email</td>
+          <td>{{ request.user.email }}</td>
+        </tr>
+        <tr>
+          <td style="color:var(--text-muted)">Role</td>
+          <td>{{ request.user.role }}</td>
+        </tr>
+        <tr>
+          <td style="color:var(--text-muted)">Department</td>
+          <td>{{ request.user.department|default:"—" }}</td>
+        </tr>
+        <tr>
+          <td style="color:var(--text-muted)">Phone</td>
+          <td>{{ request.user.phone|default:"—" }}</td>
+        </tr>
+        <tr>
+          <td style="color:var(--text-muted)">Joined</td>
+          <td>{{ request.user.date_joined|date:"Y-m-d" }}</td>
+        </tr>
+        <tr>
+          <td style="color:var(--text-muted)">Last Login</td>
+          <td>{{ request.user.last_login|date:"Y-m-d H:i"|default:"—" }}</td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- Login History -->
+    <div class="card p-4">
+      <h6 style="color:var(--accent);margin-bottom:16px;font-size:.85rem;
+                 text-transform:uppercase;letter-spacing:.8px;">
+        <i class="fa fa-clock-rotate-left me-2"></i>Recent Login History
+      </h6>
+      <table class="table table-sm">
+        <thead>
+          <tr><th>Date & Time</th><th>IP Address</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          {% for h in login_history %}
+          <tr>
+            <td>{{ h.login_time|date:"Y-m-d H:i:s" }}</td>
+            <td style="color:var(--text-muted)">{{ h.ip_address }}</td>
+            <td><span class="badge bg-success">{{ h.status }}</span></td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="3" class="text-center" style="color:var(--text-muted);">
+              No login history yet.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}ML Model Info{% endblock %}
+{% block content %}
+<div class="admin-topbar">
+  <h4><i class="fa fa-brain me-2" style="color:var(--accent)"></i>AI / ML Model Management</h4>
+</div>
+
+<!-- Model Stats -->
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="a-card accent-border-yellow">
+      <div class="card-label">Total Predictions</div>
+      <div class="stat-val" style="color:var(--accent)">{{ total_predictions }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="a-card accent-border-red">
+      <div class="card-label">Anomalies Detected</div>
+      <div class="stat-val" style="color:#ef4444">{{ total_anomalies }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="a-card accent-border-blue">
+      <div class="card-label">Detection Rate</div>
+      <div class="stat-val" style="color:var(--accent2)">{{ detection_rate }}%</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="a-card accent-border-green">
+      <div class="card-label">Estimators / Depth</div>
+      <div class="stat-val" style="color:#22c55e;font-size:1.4rem;">{{ n_estimators }} / {{ max_depth }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <!-- Model Files -->
+  <div class="col-md-5">
+    <div class="a-card">
+      <div style="font-size:.88rem;color:var(--accent);margin-bottom:14px;font-weight:600;">
+        <i class="fa fa-folder-open me-2"></i>Model Files
+      </div>
+      {% for name, info in model_files.items %}
+      <div style="padding:10px 0;border-bottom:1px solid var(--border);">
+        <div class="d-flex justify-content-between align-items-center">
+          <span style="font-size:.84rem;"><i class="fa fa-file-code me-2" style="color:var(--accent2)"></i>{{ name }}</span>
+          {% if info.exists %}
+          <span class="b-active">Loaded</span>
+          {% else %}
+          <span class="b-critical">Missing</span>
+          {% endif %}
+        </div>
+        {% if info.exists %}
+        <div style="color:var(--text-muted);font-size:.76rem;margin-top:3px;">
+          {{ info.size_kb }} KB &nbsp;|&nbsp; Modified: {{ info.modified }}
+        </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+      <div class="mt-3 p-3" style="background:#0a0e1a;border-radius:8px;font-size:.8rem;color:var(--text-muted);">
+        <i class="fa fa-circle-info me-1" style="color:var(--accent2)"></i>
+        To retrain the model, run:<br>
+        <code style="color:var(--accent)">python generate_dataset.py</code><br>
+        <code style="color:var(--accent)">python detection/train_model.py</code>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feature Importance -->
+  <div class="col-md-7">
+    <div class="a-card">
+      <div style="font-size:.88rem;color:var(--accent);margin-bottom:14px;font-weight:600;">
+        <i class="fa fa-chart-bar me-2"></i>Feature Importances
+      </div>
+      {% if feature_importance %}
+        {% for feat, score in feature_importance %}
+        <div class="mb-2">
+          <div class="d-flex justify-content-between" style="font-size:.82rem;margin-bottom:4px;">
+            <span>{{ feat }}</span>
+            <span style="color:var(--accent)">{{ score|floatformat:4 }}</span>
+          </div>
+          <div class="prog-bar-wrap">
+            <div class="prog-bar-fill" style="width:{% widthratio score 1 100 %}%;background:{% if forloop.counter == 1 %}#f59e0b{% elif forloop.counter == 2 %}#3b82f6{% elif forloop.counter == 3 %}#22c55e{% else %}#6366f1{% endif %};"></div>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <p style="color:var(--text-muted);">Model not trained yet. Run training script first.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

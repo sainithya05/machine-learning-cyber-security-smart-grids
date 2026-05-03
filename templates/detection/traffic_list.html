@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Traffic Records{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4><i class="fa fa-network-wired me-2 text-info"></i>Network Traffic Records</h4>
+  <form method="get" class="d-flex gap-2">
+    <select name="protocol" class="form-select form-select-sm" style="width:160px;">
+      <option value="">All Protocols</option>
+      <option {% if protocol == 'IEC104' %}selected{% endif %}>IEC104</option>
+      <option {% if protocol == 'IEC61850' %}selected{% endif %}>IEC61850</option>
+      <option {% if protocol == 'Modbus' %}selected{% endif %}>Modbus</option>
+      <option {% if protocol == 'DNP3' %}selected{% endif %}>DNP3</option>
+    </select>
+    <button class="btn btn-primary btn-sm">Filter</button>
+  </form>
+</div>
+<div class="card p-3">
+  <table class="table table-hover table-sm">
+    <thead><tr><th>Timestamp</th><th>Src IP</th><th>Dst IP</th><th>Protocol</th><th>Pkt Len</th><th>Entropy</th><th>Error Rate</th><th>Label</th><th>Anomaly</th><th></th></tr></thead>
+    <tbody>
+      {% for r in records|slice:":100" %}
+      <tr>
+        <td>{{ r.timestamp|date:"Y-m-d H:i" }}</td>
+        <td>{{ r.src_ip }}</td>
+        <td>{{ r.dst_ip }}</td>
+        <td><span class="badge bg-info text-dark">{{ r.protocol }}</span></td>
+        <td>{{ r.packet_length }}</td>
+        <td>{{ r.payload_entropy }}</td>
+        <td>{{ r.error_rate }}</td>
+        <td>{{ r.label }}</td>
+        <td>{% if r.is_anomaly %}<span class="badge bg-danger">Yes</span>{% else %}<span class="badge bg-success">No</span>{% endif %}</td>
+        <td><a href="{% url 'detection:traffic_detail' r.pk %}" class="btn btn-sm btn-outline-info"><i class="fa fa-eye"></i></a></td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="10" class="text-center text-muted">No records found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

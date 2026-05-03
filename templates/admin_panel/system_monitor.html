@@ -1,0 +1,78 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}System Monitor{% endblock %}
+{% block content %}
+<div class="admin-topbar">
+  <h4><i class="fa fa-server me-2" style="color:var(--accent)"></i>System Monitor</h4>
+  <button onclick="location.reload()" class="btn-blue"><i class="fa fa-rotate me-1"></i>Refresh</button>
+</div>
+
+<div class="row g-3 mb-4">
+  <!-- CPU -->
+  <div class="col-md-3">
+    <div class="a-card accent-border-yellow">
+      <div class="card-label"><i class="fa fa-microchip me-1"></i>CPU Usage</div>
+      <div class="stat-val" style="color:{% if cpu_percent > 80 %}#ef4444{% elif cpu_percent > 50 %}#f59e0b{% else %}#22c55e{% endif %}">
+        {{ cpu_percent }}%
+      </div>
+      <div class="prog-bar-wrap mt-2">
+        <div class="prog-bar-fill {% if cpu_percent > 80 %}red{% elif cpu_percent > 50 %}yellow{% else %}green{% endif %}"
+             style="width:{{ cpu_percent }}%"></div>
+      </div>
+    </div>
+  </div>
+  <!-- RAM -->
+  <div class="col-md-3">
+    <div class="a-card accent-border-blue">
+      <div class="card-label"><i class="fa fa-memory me-1"></i>Memory Usage</div>
+      <div class="stat-val" style="color:{% if mem_percent > 85 %}#ef4444{% elif mem_percent > 60 %}#f59e0b{% else %}#22c55e{% endif %}">
+        {{ mem_percent }}%
+      </div>
+      <div style="font-size:.78rem;color:var(--text-muted)">{{ mem_used }} GB / {{ mem_total }} GB</div>
+      <div class="prog-bar-wrap mt-2">
+        <div class="prog-bar-fill {% if mem_percent > 85 %}red{% elif mem_percent > 60 %}yellow{% else %}{% endif %}"
+             style="width:{{ mem_percent }}%"></div>
+      </div>
+    </div>
+  </div>
+  <!-- Disk -->
+  <div class="col-md-3">
+    <div class="a-card accent-border-green">
+      <div class="card-label"><i class="fa fa-hard-drive me-1"></i>Disk Usage</div>
+      <div class="stat-val" style="color:{% if disk_percent > 90 %}#ef4444{% else %}#22c55e{% endif %}">
+        {{ disk_percent }}%
+      </div>
+      <div style="font-size:.78rem;color:var(--text-muted)">{{ disk_used }} GB / {{ disk_total }} GB</div>
+      <div class="prog-bar-wrap mt-2">
+        <div class="prog-bar-fill {% if disk_percent > 90 %}red{% elif disk_percent > 70 %}yellow{% else %}green{% endif %}"
+             style="width:{{ disk_percent }}%"></div>
+      </div>
+    </div>
+  </div>
+  <!-- Network -->
+  <div class="col-md-3">
+    <div class="a-card accent-border-red">
+      <div class="card-label"><i class="fa fa-wifi me-1"></i>Network I/O</div>
+      <div style="margin-top:8px;">
+        <div style="font-size:.85rem;"><i class="fa fa-arrow-up me-1" style="color:#22c55e"></i>Sent: <strong>{{ net_sent }} MB</strong></div>
+        <div style="font-size:.85rem;margin-top:6px;"><i class="fa fa-arrow-down me-1" style="color:var(--accent2)"></i>Recv: <strong>{{ net_recv }} MB</strong></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- System Info -->
+<div class="a-card">
+  <div style="font-size:.88rem;color:var(--accent);margin-bottom:14px;font-weight:600;">
+    <i class="fa fa-circle-info me-2"></i>System Information
+  </div>
+  <table class="a-table">
+    <tbody>
+      <tr><td style="color:var(--text-muted);width:30%">System Boot Time</td><td>{{ boot_time }}</td></tr>
+      <tr><td style="color:var(--text-muted)">Total RAM</td><td>{{ mem_total }} GB</td></tr>
+      <tr><td style="color:var(--text-muted)">Total Disk</td><td>{{ disk_total }} GB</td></tr>
+      <tr><td style="color:var(--text-muted)">Network Sent</td><td>{{ net_sent }} MB</td></tr>
+      <tr><td style="color:var(--text-muted)">Network Received</td><td>{{ net_recv }} MB</td></tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}

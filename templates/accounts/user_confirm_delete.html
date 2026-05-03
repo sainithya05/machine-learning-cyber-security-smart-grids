@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Delete User{% endblock %}
+{% block content %}
+<div class="card p-4" style="max-width:450px;margin:auto;margin-top:80px;">
+  <div class="text-center">
+    <i class="fa fa-triangle-exclamation fa-3x text-warning mb-3"></i>
+    <h5 class="text-white">Delete User: {{ target_user.username }}</h5>
+    <p class="text-muted">This action cannot be undone. All data related to this user will be removed.</p>
+    <form method="post">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger me-2">Yes, Delete</button>
+      <a href="{% url 'accounts:user_list' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}
